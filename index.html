@@ -180,7 +180,6 @@
     <p class="sub">دوري مدرسة العقيق</p>
     <div class="saved-badge" id="savedBadge">💾 يتم حفظ تقدمك وتشكيلتك تلقائياً</div>
   </header>
-
   <div class="stats">
     <div class="stat"><b id="packsCount">0</b><small>حزمة مفتوحة</small></div>
     <div class="stat"><b id="cardsCount">0</b><small>بطاقة</small></div>
@@ -192,4 +191,999 @@
 
   <div class="nav-tabs">
     <button class="nav-tab active" data-tab="packs">🎁 تفتيح البكجات</button>
-    <button class="nav-tab" data-tab="formation">⚽ التشك
+    <button class="nav-tab" data-tab="formation">⚽ التشكيلة والألبوم</button>
+    <button class="nav-tab" data-tab="match">⚔️ مباريات ضد AI</button>
+    <button class="nav-tab" data-tab="quiz">🧠 أسئلة كروية</button>
+  </div>
+
+  <div class="section-view active" id="tab-packs">
+    <div class="pack-area" id="packArea">
+      <div class="limit-banner" id="limitBanner">🔒 وصلت للحد الأقصى — اربح فتحات من الأسئلة أو المباريات!</div>
+      <div class="pack" id="pack">
+        <div class="pack-inner">
+          <div class="pack-logo">⚽</div>
+          <div class="pack-title">حزمة</div>
+          <div class="pack-sub">AL AQIQ LEAGUE</div>
+        </div>
+        <div class="pack-progress" id="packProgress"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+      <button class="btn" id="openBtn">فتح الحزمة</button>
+    </div>
+    <div class="cards-area hidden" id="cardsArea"></div>
+    <div style="text-align:center"><button class="btn hidden" id="againBtn">فتح حزمة جديدة</button></div>
+  </div>
+
+  <div class="section-view" id="tab-formation">
+    <div class="panel">
+      <h2>⚽ التشكيلة</h2>
+      <div class="formation-tabs" id="formationTabs"></div>
+      <div class="pitch-wrap"><div class="pitch" id="pitch"></div></div>
+      <div class="formation-actions">
+        <button class="btn small" id="autoFillBtn">تعبئة تلقائية</button>
+        <button class="btn small ghost" id="clearLineupBtn">تفريغ</button>
+      </div>
+      <div class="formation-stats" id="formationStats"></div>
+      <div class="reserves-label" id="reservesLabel">الاحتياطي — اختر لاعباً ثم اضغط على مركز في الملعب</div>
+      <div class="reserves" id="reserves"></div>
+    </div>
+    <div class="panel">
+      <h2>📖 ألبوم اللاعبين</h2>
+      <div class="album-grid" id="albumGrid"></div>
+    </div>
+  </div>
+
+  <div class="section-view" id="tab-match">
+    <div class="panel">
+      <h2>⚔️ اختر فريقاً للعب ضده</h2>
+      <p style="text-align:center;font-size:12px;color:var(--muted);margin-bottom:10px">
+        🏆 اربح على الأربع فرق ورا بعض (بدون خسارة) = فتحة إضافية 🎁
+      </p>
+      <div class="streak-display" id="streakDisplay"></div>
+      <div class="clubs-grid" id="clubsGrid"></div>
+      <div id="matchArea" class="hidden">
+        <div class="scoreboard" id="scoreboard">
+          <div class="sb-team">
+            <div class="sb-name">فريقي</div>
+            <div class="sb-ovr" id="myOvr">OVR</div>
+          </div>
+          <div>
+            <div class="sb-score" id="scoreDisplay">0 - 0</div>
+            <div class="sb-minute" id="matchMinute">0'</div>
+          </div>
+          <div class="sb-team">
+            <div class="sb-name" id="oppName">الخصم</div>
+            <div class="sb-ovr" id="oppOvr">OVR</div>
+          </div>
+        </div>
+        <div class="match-stats" id="matchStats">
+          <div class="mstat">
+            <div class="mstat-label">الاستحواذ</div>
+            <div class="mstat-values"><span id="poss-my">0%</span><span id="poss-opp">0%</span></div>
+            <div class="mstat-bar"><div class="mstat-fill" id="poss-fill"></div></div>
+          </div>
+             </div>
+          <div class="mstat">
+            <div class="mstat-label">التسديدات</div>
+            <div class="mstat-values"><span id="shots-my">0</span><span id="shots-opp">0</span></div>
+            <div class="mstat-bar"><div class="mstat-fill" id="shots-fill"></div></div>
+          </div>
+        </div>
+        <div class="match-log" id="matchLog"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-view" id="tab-quiz">
+    <div class="panel">
+      <h2>🧠 أسئلة كروية — أجب 10 أسئلة صح = فتحة إضافية 🎁</h2>
+      <p style="text-align:center;font-size:12px;color:var(--muted);margin-bottom:10px">
+        كل جلسة: 10 أسئلة — لازم تجاوب كلها صح عشان تاخد الفتحة
+      </p>
+      <div class="quiz-box" id="quizBox"></div>
+    </div>
+  </div>
+
+  <div class="reset-wrap"><button class="btn small danger" id="resetBtn">🗑️ حذف كل التقدم</button></div>
+</div>
+
+<script>
+/* ================== البيانات ================== */
+const TEAMS = {
+  barca:{name:'برشلونة',c1:'#C8102E',c2:'#004D98',emoji:'🔴🔵'},
+  real:{name:'ريال مدريد',c1:'#1B2A4A',c2:'#B8960F',emoji:'👑'},
+  hilal:{name:'الهلال',c1:'#00A3E0',c2:'#005CA9',emoji:'🔵'},
+  ahli:{name:'الأهلي',c1:'#1A9C5A',c2:'#0F5C4A',emoji:'🟢'}
+};
+const PLAYERS = [
+  {n:'مصطفى خطابي',r:89,t:'barca'},{n:'حازم خالد',r:90,t:'barca'},{n:'يوسف طلال',r:92,t:'barca'},
+  {n:'عبدالرحمن طارق',r:87,t:'barca'},{n:'عبد الله عصام',r:93,t:'barca'},{n:'عمر إبراهيم',r:81,t:'barca'},
+  {n:'أحمد مصطفى',r:85,t:'real'},{n:'أدهم أيمن',r:85,t:'real'},{n:'صلاح محمد صلاح',r:84,t:'real'},
+  {n:'أمير عبدالله',r:87,t:'real'},{n:'كريم محمد',r:79,t:'real'},{n:'كريم عماد',r:85,t:'real'},{n:'محمد هاني',r:83,t:'real'},
+  {n:'محمد عوض',r:85,t:'hilal'},{n:'يوسف هشام',r:85,t:'hilal'},{n:'خالد أيمن',r:85,t:'hilal'},
+  {n:'مالك',r:81,t:'hilal'},{n:'يوسف مصطفى',r:82,t:'hilal'},{n:'محمد البندراوي',r:82,t:'hilal'},
+  {n:'سفيان',r:89,t:'ahli'},{n:'صلاح رامي',r:88,t:'ahli'},{n:'عبد الله الدوسقي',r:84,t:'ahli'},
+  {n:'أحمد أمير',r:91,t:'ahli'},{n:'شلاوي',r:88,t:'ahli'},{n:'محمد عمرو',r:83,t:'ahli'},{n:'أحمد تامر',r:93,t:'ahli'}
+];
+const MAX_PLAYERS = 15;
+const SAVE_KEY = 'aqiq_league_save_v3';
+
+/* ================== الندرة والأوزان ================== */
+function rarityOf(r){
+  if(r>=90) return {cls:'r-legend',label:'أسطوري',frame:'#ff5a5a',glow:'rgba(255,90,90,.8)'};
+  if(r>=88) return {cls:'r-rare',label:'نادر',frame:'#c77dff',glow:'rgba(199,125,255,.7)'};
+  if(r>=85) return {cls:'r-gold',label:'ذهبي',frame:'#f5c518',glow:'rgba(245,197,24,.6)'};
+  if(r>=82) return {cls:'r-silver',label:'فضي',frame:'#c0c8d4',glow:'rgba(192,200,212,.5)'};
+  return {cls:'r-bronze',label:'برونزي',frame:'#cd7f32',glow:'rgba(205,127,50,.5)'};
+}
+function weightOf(r){if(r>=90)return 10;if(r>=88)return 22;if(r>=85)return 45;if(r>=82)return 70;return 110;}
+const TOTAL_W = PLAYERS.reduce((s,p)=>s+weightOf(p.r),0);
+function drawOne(){let x=Math.random()*TOTAL_W;for(const p of PLAYERS){x-=weightOf(p.r);if(x<=0)return p;}return PLAYERS[PLAYERS.length-1];}
+function drawPack(n){const arr=[];for(let i=0;i<n;i++)arr.push(drawOne());return arr.sort((a,b)=>a.r-b.r);}
+
+/* ================== الصوت ================== */
+let audioCtx=null;
+function ensureAudio(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();return audioCtx;}
+function playTone(rating){try{const ctx=ensureAudio();const o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.type=rating>=88?'triangle':'sine';const base=180+(rating-75)*14,t=ctx.currentTime;o.frequency.setValueAtTime(base,t);o.frequency.exponentialRampToValueAtTime(base*1.6,t+0.15);g.gain.setValueAtTime(0.07,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.45);o.start(t);o.stop(t+0.45);}catch(e){}}
+function playHype(){try{const ctx=ensureAudio(),now=ctx.currentTime,DUR=5;
+for(let i=0;i<20;i++){const t=now+i*0.25,o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.setValueAtTime(160,t);o.frequency.exponentialRampToValueAtTime(45,t+0.12);g.gain.setValueAtTime(0.26,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.18);o.start(t);o.stop(t+0.2);}
+for(let i=0;i<10;i++){const t=now+i*0.5+0.25,bufSize=Math.floor(ctx.sampleRate*0.12),buf=ctx.createBuffer(1,bufSize,ctx.sampleRate),data=buf.getChannelData(0);for(let j=0;j<bufSize;j++)data[j]=(Math.random()*2-1)*(1-j/bufSize);const noise=ctx.createBufferSource();noise.buffer=buf;const f=ctx.createBiquadFilter();f.type='bandpass';f.frequency.value=1800;f.Q.value=0.8;const g=ctx.createGain();noise.connect(f);f.connect(g);g.connect(ctx.destination);g.gain.setValueAtTime(0.18,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.14);noise.start(t);}
+const bp=[0,0,3,0,5,0,3,7];for(let i=0;i<20;i++){const t=now+i*0.25,freq=55*Math.pow(2,bp[i%8]/12),o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.type='sawtooth';o.frequency.setValueAtTime(freq,t);g.gain.setValueAtTime(0.11,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.22);o.start(t);o.stop(t+0.25);}
+const sweep=ctx.createOscillator(),sg=ctx.createGain();sweep.connect(sg);sg.connect(ctx.destination);sweep.type='sawtooth';sweep.frequency.setValueAtTime(100,now);sweep.frequency.exponentialRampToValueAtTime(2200,now+DUR);sg.gain.setValueAtTime(0.02,now);sg.gain.linearRampToValueAtTime(0.09,now+DUR-0.15);sg.gain.exponentialRampToValueAtTime(0.001,now+DUR);sweep.start(now);sweep.stop(now+DUR+0.05);
+const ft=now+DUR-0.05;[261.63,329.63,392.00,523.25,659.25].forEach(freq=>{const o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.type='square';o.frequency.setValueAtTime(freq,ft);g.gain.setValueAtTime(0,ft);g.gain.linearRampToValueAtTime(0.14,ft+0.02);g.gain.exponentialRampToValueAtTime(0.001,ft+1.0);o.start(ft);o.stop(ft+1.1);});}catch(e){}}
+
+/* ================== جزيئات النار ================== */
+let activeFires=[];
+function startFire(canvas,isBlue){
+  if(!canvas)return null;
+  const ctx=canvas.getContext('2d'),particles=[];let active=true,rafId=null;const W=canvas.width,H=canvas.height;
+  function getColor(){if(isBlue){const h=190+Math.random()*40,s=90+Math.random()*10,l=55+Math.random()*25;return `hsl(${h},${s}%,${l}%)`;}const h=Math.random()*45,s=90+Math.random()*10,l=50+Math.random()*30;return `hsl(${h},${s}%,${l}%)`;}
+  function cp(){return {x:W*(0.18+Math.random()*0.64),y:H*(0.72+Math.random()*0.28),vx:(Math.random()-0.5)*2.2,vy:-(Math.random()*3+1),size:4+Math.random()*10,life:1,color:getColor(),isSpark:Math.random()<0.35};}
+  function loop(){if(!active)return;ctx.clearRect(0,0,W,H);for(let i=0;i<2;i++)particles.push(cp());for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.x+=p.vx;p.y+=p.vy;p.vy-=0.05;p.life-=p.isSpark?0.045:0.022;p.size*=p.isSpark?0.98:0.97;if(p.life<=0||p.y<-30){particles.splice(i,1);continue;}const a=Math.min(1,p.life);ctx.globalAlpha=a*0.30;ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size*2.8,0,Math.PI*2);ctx.fill();ctx.globalAlpha=a*0.55;ctx.beginPath();ctx.arc(p.x,p.y,p.size*1.6,0,Math.PI*2);ctx.fill();ctx.globalAlpha=a;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;rafId=requestAnimationFrame(loop);}
+  loop();
+  const c={stop(){active=false;if(rafId)cancelAnimationFrame(rafId);ctx.clearRect(0,0,W,H);}};
+  activeFires.push(c);return c;
+}
+function stopAllFires(){activeFires.forEach(f=>f.stop());activeFires=[];}
+
+/* ================== الحالة ================== */
+const state = {
+  packs:0, cards:0, best:null, counts:{},
+  formation:'4-3-3', lineup:Array(11).fill(null),
+  selected:null, opening:false, bonusPacks:0,
+  matchStreak:[]
+};
+PLAYERS.forEach(p=>state.counts[p.n]=0);
+
+/* ================== الحفظ ================== */
+function saveState(){
+  try{localStorage.setItem(SAVE_KEY,JSON.stringify({
+    packs:state.packs,cards:state.cards,best:state.best,counts:state.counts,
+    formation:state.formation,lineup:state.lineup,bonusPacks:state.bonusPacks,
+    matchStreak:state.matchStreak
+  }));flashSavedBadge();}catch(e){}
+}
+function loadState(){
+  try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return;
+  const d=JSON.parse(raw);
+  state.packs=d.packs||0;state.cards=d.cards||0;state.best=d.best||null;
+  state.counts=d.counts||{};state.formation=d.formation||'4-3-3';
+  state.lineup=d.lineup||Array(11).fill(null);
+  state.bonusPacks=d.bonusPacks||0;
+  state.matchStreak=Array.isArray(d.matchStreak)?d.matchStreak:[];
+  PLAYERS.forEach(p=>{if(!(p.n in state.counts))state.counts[p.n]=0;});
+  }catch(e){}
+}
+let savedFlashTimer=null;
+function flashSavedBadge(){const b=document.getElementById('savedBadge');if(!b)return;b.classList.add('flash');clearTimeout(savedFlashTimer);savedFlashTimer=setTimeout(()=>b.classList.remove('flash'),500);}
+
+/* ================== الخطط ================== */
+const FORMATIONS = {
+  '4-3-3':[{pos:'GK',x:50,y:88},{pos:'LB',x:13,y:70},{pos:'CB',x:37,y:74},{pos:'CB',x:63,y:74},{pos:'RB',x:87,y:70},{pos:'CM',x:24,y:50},{pos:'CM',x:50,y:44},{pos:'CM',x:76,y:50},{pos:'LW',x:18,y:22},{pos:'ST',x:50,y:14},{pos:'RW',x:82,y:22}],
+  '4-4-2':[{pos:'GK',x:50,y:88},{pos:'LB',x:13,y:70},{pos:'CB',x:37,y:74},{pos:'CB',x:63,y:74},{pos:'RB',x:87,y:70},{pos:'LM',x:13,y:48},{pos:'CM',x:37,y:52},{pos:'CM',x:63,y:52},{pos:'RM',x:87,y:48},{pos:'ST',x:37,y:18},{pos:'ST',x:63,y:18}],
+  '3-5-2':[{pos:'GK',x:50,y:88},{pos:'CB',x:22,y:74},{pos:'CB',x:50,y:76},{pos:'CB',x:78,y:74},{pos:'LWB',x:12,y:52},{pos:'CM',x:32,y:48},{pos:'CM',x:50,y:42},{pos:'CM',x:68,y:48},{pos:'RWB',x:88,y:52},{pos:'ST',x:38,y:18},{pos:'ST',x:62,y:18}]
+};
+ /* ================== العناصر ================== */
+const $=id=>document.getElementById(id);
+const packArea=$('packArea'),packEl=$('pack'),openBtn=$('openBtn'),againBtn=$('againBtn');
+const cardsArea=$('cardsArea'),albumGrid=$('albumGrid');
+const packsCountEl=$('packsCount'),cardsCountEl=$('cardsCount');
+const uniqueCountEl=$('uniqueCount'),uniqueStat=$('uniqueStat');
+const bonusPacksEl=$('bonusPacksCount'),bestCardEl=$('bestCard');
+const streakStat=$('streakStat'),streakCountEl=$('streakCount');
+const pitchEl=$('pitch'),tabsEl=$('formationTabs'),reservesEl=$('reserves');
+const reservesLabel=$('reservesLabel'),fStatsEl=$('formationStats');
+const autoFillBtn=$('autoFillBtn'),clearBtn=$('clearLineupBtn');
+const packProgress=$('packProgress'),progressFill=$('progressFill'),limitBanner=$('limitBanner');
+const clubsGrid=$('clubsGrid'),streakDisplay=$('streakDisplay'),matchArea=$('matchArea');
+const matchLog=$('matchLog'),scoreDisplay=$('scoreDisplay'),matchMinute=$('matchMinute');
+const myOvrEl=$('myOvr'),oppOvrEl=$('oppOvr'),oppNameEl=$('oppName');
+const scoreboardEl=$('scoreboard');
+const possMyEl=$('poss-my'),possOppEl=$('poss-opp'),possFillEl=$('poss-fill');
+const shotsMyEl=$('shots-my'),shotsOppEl=$('shots-opp'),shotsFillEl=$('shots-fill');
+const quizBox=$('quizBox'),resetBtn=$('resetBtn');
+
+/* ================== التبويبات ================== */
+document.querySelectorAll('.nav-tab').forEach(tab=>{
+  tab.addEventListener('click',()=>{
+    document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.section-view').forEach(v=>v.classList.remove('active'));
+    tab.classList.add('active');
+    $('tab-'+tab.dataset.tab).classList.add('active');
+    if(tab.dataset.tab==='quiz'&&!quizBox.dataset.active)startQuiz();
+  });
+});
+
+/* ================== الحسابات ================== */
+function uniquePlayerCount(){return PLAYERS.filter(p=>state.counts[p.n]>0).length;}
+function isAtLimit(){return uniquePlayerCount()>=MAX_PLAYERS;}
+function canOpenPack(){if(state.opening)return false;if(isAtLimit()&&state.bonusPacks<=0)return false;return true;}
+
+/* ================== الألبوم ================== */
+function renderAlbum(){
+  albumGrid.innerHTML='';
+  PLAYERS.forEach(p=>{
+    const rar=rarityOf(p.r),owned=state.counts[p.n]>0;
+    const el=document.createElement('div');
+    el.className='chip'+(owned?' owned':'');
+    el.style.setProperty('--frame',rar.frame);
+    el.style.setProperty('--glow',rar.glow);
+    el.innerHTML=`<span class="chip-name">${p.n}</span><span class="chip-rate">${p.r}${owned?` <b>×${state.counts[p.n]}</b>`:''}</span>`;
+    albumGrid.appendChild(el);
+  });
+}
+
+/* ================== الإحصائيات ================== */
+function updateStats(){
+  packsCountEl.textContent=state.packs;
+  cardsCountEl.textContent=state.cards;
+  const u=uniquePlayerCount();
+  uniqueCountEl.textContent=`${u}/${MAX_PLAYERS}`;
+  uniqueStat.classList.toggle('limit-full',u>=MAX_PLAYERS);
+  bonusPacksEl.textContent=state.bonusPacks;
+  bestCardEl.textContent=state.best?`${state.best.n} · ${state.best.r}`:'—';
+  streakCountEl.textContent=`${state.matchStreak.length}/4`;
+  streakStat.classList.toggle('streak-good',state.matchStreak.length>0);
+  renderStreakDisplay();
+  renderClubs();
+}
+function refreshPackState(){
+  const atLimit=isAtLimit();
+  const locked=atLimit&&state.bonusPacks<=0;
+  if(locked){
+    openBtn.disabled=true;openBtn.textContent='🔒 الباكات مقفلة';
+    packEl.classList.add('locked');limitBanner.classList.add('show');
+  } else {
+    openBtn.disabled=state.opening;
+    if(!state.opening){
+      openBtn.textContent=(atLimit&&state.bonusPacks>0)?`فتح حزمة إضافية 🎁 (${state.bonusPacks})`:'فتح الحزمة';
+    }
+    packEl.classList.remove('locked');limitBanner.classList.remove('show');
+  }
+}
+
+/* ================== التشكيلة ================== */
+function ownedPlayers(){return PLAYERS.filter(p=>state.counts[p.n]>0);}
+function reservePlayers(){const inLineup=new Set(state.lineup.filter(Boolean));return ownedPlayers().filter(p=>!inLineup.has(p.n));}
+function placePlayer(name,idx){const ex=state.lineup.indexOf(name);if(ex!==-1)state.lineup[ex]=null;state.lineup[idx]=name;state.selected=null;saveState();renderFormation();}
+function autoFillLineup(){const o=ownedPlayers().sort((a,b)=>b.r-a.r);state.lineup=Array(11).fill(null);o.slice(0,11).forEach((p,i)=>state.lineup[i]=p.n);state.selected=null;saveState();renderFormation();}
+function clearLineup(){state.lineup=Array(11).fill(null);state.selected=null;saveState();renderFormation();}
+function renderFormation(){
+  tabsEl.innerHTML='';
+  Object.keys(FORMATIONS).forEach(key=>{
+    const tab=document.createElement('button');
+    tab.className='formation-tab'+(state.formation===key?' active':'');
+    tab.textContent=key;
+    tab.addEventListener('click',()=>{state.formation=key;state.lineup=Array(11).fill(null);state.selected=null;saveState();renderFormation();});
+    tabsEl.appendChild(tab);
+  });
+  pitchEl.innerHTML='';
+  FORMATIONS[state.formation].forEach((sd,idx)=>{
+    const name=state.lineup[idx],el=document.createElement('div');
+    el.className='slot';el.style.left=sd.x+'%';el.style.top=sd.y+'%';
+    if(name){
+      const p=PLAYERS.find(x=>x.n===name),team=TEAMS[p.t],rar=rarityOf(p.r);
+      el.classList.add('occupied');
+      el.style.setProperty('--c1',team.c1);el.style.setProperty('--c2',team.c2);
+      el.style.setProperty('--frame',rar.frame);el.style.setProperty('--glow',rar.glow);
+      el.innerHTML=`<div class="slot-circle"><span>${p.r}</span></div><div class="slot-label">${p.n}</div>`;
+    } else {
+      el.innerHTML=`<div class="slot-circle"><span class="slot-pos">${sd.pos}</span></div>`;
+    }
+    el.addEventListener('click',()=>{
+      if(state.selected)placePlayer(state.selected,idx);
+      else if(state.lineup[idx]){state.lineup[idx]=null;saveState();renderFormation();}
+    });
+    pitchEl.appendChild(el);
+  });
+  reservesEl.innerHTML='';
+  const reserves=reservePlayers();
+  if(ownedPlayers().length===0){reservesEl.innerHTML='<div class="empty-msg">افتح حزمة أولاً للحصول على لاعبين</div>';}
+  else if(reserves.length===0){reservesEl.innerHTML='<div class="empty-msg">كل اللاعبين في التشكيلة ✅</div>';}
+  else{
+    reserves.forEach(p=>{
+      const team=TEAMS[p.t],rar=rarityOf(p.r);
+      const chip=document.createElement('div');
+      chip.className='reserve-chip'+(state.selected===p.n?' selected':'');
+      chip.style.setProperty('--c1',team.c1);chip.style.setProperty('--c2',team.c2);
+      chip.style.setProperty('--frame',rar.frame);
+      chip.innerHTML=`<div class="reserve-rate">${p.r}</div><div>${p.n}</div>`;
+      chip.addEventListener('click',()=>{state.selected=(state.selected===p.n)?null:p.n;renderFormation();});
+      reservesEl.appendChild(chip);
+    });
+  }
+  if(state.selected){reservesLabel.textContent=`✅ اخترت ${state.selected} — اضغط على أي مركز في الملعب`;reservesLabel.style.color='#f5c518';}
+  else{reservesLabel.textContent='الاحتياطي — اختر لاعباً ثم اضغط على مركز في الملعب';reservesLabel.style.color='';}
+  fStatsEl.innerHTML='';
+  const placed=state.lineup.filter(Boolean);
+  if(placed.length>0){
+    const avg=(placed.reduce((s,n)=>s+PLAYERS.find(x=>x.n===n).r,0)/placed.length).toFixed(1);
+    const tc={};
+    placed.forEach(n=>{const p=PLAYERS.find(x=>x.n===n);tc[p.t]=(tc[p.t]||0)+1;});
+    const chem=Object.entries(tc).map(([t,c])=>`${TEAMS[t].name}: ${c}`).join(' · ');
+    fStatsEl.innerHTML=`<div class="fstat"><b>${avg}</b><small>متوسط التقييم</small></div>
+      <div class="fstat"><b>${placed.length}/11</b><small>لاعبون</small></div>
+      <div class="fstat"><b style="font-size:11px">${chem}</b><small>التناغم</small></div>`;
+  }
+}
+
+/* ================== البطاقات ================== */
+function renderCards(list){
+  cardsArea.innerHTML='';cardsArea.classList.remove('hidden');
+  list.forEach((p,i)=>{
+    const team=TEAMS[p.t],rar=rarityOf(p.r);
+    const wrapper=document.createElement('div');
+    wrapper.className='card-wrapper';
+    wrapper.innerHTML=`<canvas class="fire-canvas" width="280" height="352"></canvas>
+      <div class="card-slot"><div class="card-flip">
+        <div class="card-face card-back">⚽</div>
+        <div class="card-face card-front ${rar.cls}"
+             style="--c1:${team.c1};--c2:${team.c2};--frame:${rar.frame};--glow:${rar.glow}">
+          <div class="cf-top"><span class="cf-rating">${p.r}</span><span class="cf-emoji">${team.emoji}</span></div>
+          <div class="cf-name">${p.n}</div>
+          <div><div class="cf-rarity">${rar.label}</div><div class="cf-team">${team.name}</div></div>
+        </div>
+      </div></div>`;
+    cardsArea.appendChild(wrapper);
+    let revealed=false;
+    const reveal=()=>{
+      if(revealed)return;revealed=true;
+      wrapper.classList.add('flipped');playTone(p.r);
+      state.cards++;state.counts[p.n]++;
+      if(!state.best||p.r>state.best.r)state.best=p;
+      saveState();updateStats();renderAlbum();renderFormation();refreshPackState();
+      const canvas=wrapper.querySelector('.fire-canvas');
+      if(p.t==='hilal')startFire(canvas,true);
+      else if(p.r>85)startFire(canvas,false);
+      if(p.r>=90)flashScreen();
+      againBtn.classList.remove('hidden');
+    };
+    wrapper.addEventListener('click',reveal);
+    setTimeout(()=>wrapper.classList.add('show'),60*i);
+    setTimeout(reveal,550+i*430);
+  });
+}
+function flashScreen(){document.body.classList.add('flash');setTimeout(()=>document.body.classList.remove('flash'),920);}
+
+/* ================== فتح الحزمة ================== */
+function openPack(){
+  if(!canOpenPack())return;
+  const usingBonus=isAtLimit();
+  state.opening=true;openBtn.disabled=true;openBtn.textContent='⏳ جاري الفتح...';
+  playHype();
+  packEl.classList.add('shaking');packEl.style.transform='scale(1.02)';
+  setTimeout(()=>{packEl.classList.remove('shaking');packEl.classList.add('intense');},2500);
+  setTimeout(()=>{packEl.classList.remove('intense');packEl.classList.add('ultra');},4000);
+  packProgress.classList.add('active');
+  const startTime=Date.now(),DUR=5000;
+  progressFill.style.width='0%';
+  const pt=setInterval(()=>{
+    const pct=Math.min(100,((Date.now()-startTime)/DUR)*100);
+    progressFill.style.width=pct+'%';
+    if(pct>=100)clearInterval(pt);
+  },40);
+  setTimeout(()=>{
+    clearInterval(pt);
+    packEl.classList.remove('shaking','intense','ultra');packEl.style.transform='';
+    packProgress.classList.remove('active');progressFill.style.width='0%';
+    packArea.classList.add('fade-out');
+    setTimeout(()=>{
+      packArea.classList.add('hidden');packArea.classList.remove('fade-out');
+      if(usingBonus)state.bonusPacks--;
+      const drawn=drawPack(1);
+      state.packs++;saveState();updateStats();
+      renderCards(drawn);state.opening=false;refreshPackState();
+    },400);
+  },DUR);
+}
+function resetPack(){
+  stopAllFires();
+  cardsArea.classList.add('hidden');cardsArea.innerHTML='';
+  againBtn.classList.add('hidden');
+  packArea.classList.remove('hidden');packArea.classList.remove('fade-out');
+  state.opening=false;refreshPackState();
+}
+
+/* ================== 🏟️ محاكاة المباريات المُحسّنة ================== */
+function classifyPosition(pos){
+  if(pos==='GK') return 'GK';
+  if(['LB','CB','RB','LWB','RWB'].includes(pos)) return 'DEF';
+  if(['CM','LM','RM','CDM','CAM'].includes(pos)) return 'MID';
+  return 'FWD';
+}
+
+function buildTeamStats(squad) {
+  let attack=0, defense=0, midfield=0, ac=0, dc=0, mc=0;
+  squad.forEach(s=>{
+    const role = classifyPosition(s.pos);
+    if(role==='GK' || role==='DEF'){ defense += s.rating; dc++; }
+    else if(role==='MID'){ midfield += s.rating; mc++; }
+    else { attack += s.rating; ac++; }
+  });
+  const attackAvg = ac>0 ? attack/ac : 75;
+  const defenseAvg = dc>0 ? defense/dc : 75;
+  const midfieldAvg = mc>0 ? midfield/mc : 75;
+  return {
+    attack: attackAvg,
+    defense: defenseAvg,
+    midfield: midfieldAvg,
+    overall: Math.round((attackAvg+defenseAvg+midfieldAvg)/3),
+    squad
+  };
+}
+
+function getMyTeamStats(){
+  const placed=state.lineup.filter(Boolean);
+  if(placed.length<11) return null;
+  const slots=FORMATIONS[state.formation];
+  const squad=placed.map((name,i)=>{
+    const p=PLAYERS.find(x=>x.n===name);
+    return {name:p.n, rating:p.r, pos:slots[i].pos, team:p.t};
+  });
+  return buildTeamStats(squad);
+}
+
+function getOpponentStats(oppKey){
+  const realPlayers = PLAYERS.filter(p=>p.t===oppKey);
+  const teamAvg = Math.round(realPlayers.reduce((s,p)=>s+p.r,0)/realPlayers.length);
+  const formationsList=['4-3-3','4-4-2','3-5-2'];
+  const oppFormation=formationsList[Math.floor(Math.random()*3)];
+  const slots=FORMATIONS[oppFormation];
+  // Build 11-player squad: real players + fillers
+  const shuffled=[...realPlayers].sort(()=>Math.random()-0.5);
+  const squad=[];
+  for(let i=0;i<11;i++){
+    const pos=slots[i].pos;
+    let rating;
+    if(i<shuffled.length){
+      rating=shuffled[i].r;
+    } else {
+      rating = Math.max(72, teamAvg - 3 + Math.floor(Math.random()*5) - 2);
+    }
+    const suffix = i < shuffled.length ? '' : ' (بديل)';
+    const name = i < shuffled.length ? shuffled[i].n : `لاعب ${i+1}${suffix}`;
+    squad.push({name, rating, pos, team:oppKey});
+  }
+  return buildTeamStats(squad);
+  }
+ function pickScorer(squad){
+  // Position-weighted scoring probability
+  const weights = squad.map(s => {
+    const pos = s.pos;
+    if(pos==='ST' || pos==='CF') return 12;
+    if(pos==='LW' || pos==='RW') return 8;
+    if(pos==='CAM' || pos==='CM') return 4;
+    if(pos==='LM' || pos==='RM') return 5;
+    if(pos==='CB' || pos==='LB' || pos==='RB' || pos==='LWB' || pos==='RWB') return 1.5;
+    if(pos==='GK') return 0.05;
+    return 3;
+  });
+  const total = weights.reduce((a,b)=>a+b,0);
+  let r = Math.random() * total;
+  for(let i=0;i<squad.length;i++){
+    r -= weights[i];
+    if(r<=0) return squad[i];
+  }
+  return squad[squad.length-1];
+}
+
+let matchState=null;
+let matchRunning=false;
+
+function startMatch(oppKey){
+  if(matchRunning) return;
+  const myStats = getMyTeamStats();
+  if(!myStats){
+    matchArea.classList.remove('hidden');
+    matchLog.innerHTML='';
+    addLog('⚠️ لم تُكمل تشكيلتك! اذهب لتبويب التشكيلة واملأ 11 لاعباً أولاً','info');
+    scoreDisplay.textContent='0 - 0';matchMinute.textContent="0'";
+    myOvrEl.textContent='OVR —';oppOvrEl.textContent='OVR —';
+    oppNameEl.textContent=TEAMS[oppKey].name;
+    return;
+  }
+  const oppStats = getOpponentStats(oppKey);
+  const oppTeam = TEAMS[oppKey];
+
+  matchState = {
+    oppKey, oppTeam, myStats, oppStats,
+    min: 0, myScore: 0, oppScore: 0,
+    myMomentum: 0, oppMomentum: 0,
+    stats: { myPoss:0, oppPoss:0, myShots:0, oppShots:0, myOnTarget:0, oppOnTarget:0 },
+    halftimeShown: false,
+    running: true,
+    tickTimer: null
+  };
+
+  matchRunning = true;
+  matchArea.classList.remove('hidden');
+  matchLog.innerHTML = '';
+  scoreDisplay.textContent = '0 - 0';
+  matchMinute.textContent = "0'";
+  myOvrEl.textContent = `OVR ${myStats.overall}`;
+  oppOvrEl.textContent = `OVR ${oppStats.overall}`;
+  oppNameEl.textContent = oppTeam.name;
+  scoreboardEl.classList.remove('halftime');
+
+  updateMatchStatsDisplay();
+  addLog(`⚽ انطلاق المباراة! ${oppTeam.name} ضد فريقي`,'info');
+
+  // Begin simulation
+  matchState.tickTimer = setTimeout(matchTick, 900);
+}
+
+function simulateMinute(min){
+  const ms = matchState;
+
+  // Possession calculation
+  const myMid = ms.myStats.midfield + ms.myMomentum * 3;
+  const oppMid = ms.oppStats.midfield + ms.oppMomentum * 3;
+  const myPossChance = myMid / (myMid + oppMid);
+
+  const hasBall = Math.random() < myPossChance;
+  if(hasBall) ms.stats.myPoss++;
+  else ms.stats.oppPoss++;
+
+  const attacker = hasBall ? ms.myStats : ms.oppStats;
+  const defender = hasBall ? ms.oppStats : ms.myStats;
+
+  // Attack ratio — bigger sensitivity
+  const ratio = attacker.attack / defender.defense;
+  const shotChance = Math.min(0.45, 0.24 * Math.pow(ratio, 2));
+  const goalChanceFromOnTarget = Math.min(0.55, 0.30 * Math.pow(ratio, 1.5));
+
+  if(Math.random() < shotChance){
+    if(hasBall) ms.stats.myShots++;
+    else ms.stats.oppShots++;
+
+    const onTarget = Math.random() < 0.35;
+    if(onTarget){
+      if(hasBall) ms.stats.myOnTarget++;
+      else ms.stats.oppOnTarget++;
+
+      if(Math.random() < goalChanceFromOnTarget){
+        const scorer = pickScorer(attacker.squad);
+        if(hasBall){
+          ms.myScore++;
+          ms.myMomentum = Math.min(2, ms.myMomentum + 0.6);
+          ms.oppMomentum = Math.max(-1, ms.oppMomentum - 0.3);
+          return {type:'goal', side:'my', scorer, min, score:`${ms.myScore}-${ms.oppScore}`};
+        } else {
+          ms.oppScore++;
+          ms.oppMomentum = Math.min(2, ms.oppMomentum + 0.6);
+          ms.myMomentum = Math.max(-1, ms.myMomentum - 0.3);
+          return {type:'goal', side:'opp', scorer, min, score:`${ms.myScore}-${ms.oppScore}`};
+        }
+      } else {
+        return {type:'save', side:hasBall?'my':'opp', min};
+      }
+    }
+  }
+
+  // Yellow card (rare)
+  if(Math.random() < 0.005){
+    return {type:'yellow', side:Math.random()<0.5?'my':'opp', min};
+  }
+
+  return null;
+}
+
+const GOAL_MSGS_MY = [
+  '⚽ {min}\' — هدف! {scorer} يسجل لفريقي!',
+  '🔥 {min}\' — هدف رائع! {scorer} يهز الشباك!',
+  '⚽ {min}\' — يا سلام! {scorer} يسجل ببراعة!',
+  '🎯 {min}\' — هدف! {scorer} لا يخطئ!'
+];
+const GOAL_MSGS_OPP = [
+  '❌ {min}\' — هدف للخصم! {scorer} يسجل لـ{opp}',
+  '😔 {min}\' — {scorer} يهز شباكك لصالح {opp}',
+  '⚽ {min}\' — هدف! {scorer} للخصم {opp}',
+  '💔 {min}\' — {scorer} يسجل للخصم!'
+];
+
+function matchTick(){
+  if(!matchState || !matchState.running) return;
+  const ms = matchState;
+
+  // Halftime check (after 45 minutes finished)
+  if(ms.min === 45 && !ms.halftimeShown){
+    ms.halftimeShown = true;
+    scoreboardEl.classList.add('halftime');
+    addLog(`⏸️ استراحة — النتيجة ${ms.myScore}-${ms.oppScore}`,'fulltime');
+    updateMatchStatsDisplay();
+    ms.tickTimer = setTimeout(()=>{
+      scoreboardEl.classList.remove('halftime');
+      addLog(`▶️ الشوط الثاني يبدأ!`,'info');
+      ms.tickTimer = setTimeout(matchTick, 200);
+    }, 2200);
+    return;
+  }
+
+  // Fulltime check
+  if(ms.min >= 90){
+    addLog(`🏁 نهاية المباراة — النتيجة ${ms.myScore}-${ms.oppScore}`,'fulltime');
+    updateMatchStatsDisplay();
+    finalizeMatch();
+    return;
+  }
+
+  // Simulate next minute
+  ms.min++;
+  matchMinute.textContent = ms.min + "'";
+
+  const ev = simulateMinute(ms.min);
+  updateMatchStatsDisplay();
+
+  if(ev){
+    processEvent(ev);
+    const extraDelay = ev.type === 'goal' ? 900 : (ev.type === 'save' ? 400 : 200);
+    ms.tickTimer = setTimeout(matchTick, 70 + extraDelay);
+  } else {
+    ms.tickTimer = setTimeout(matchTick, 70);
+  }
+}
+
+function processEvent(ev){
+  const ms = matchState;
+  if(ev.type === 'goal'){
+    updateScore(ev.score);
+    const scorerName = ev.scorer.name;
+    if(ev.side === 'my'){
+      const msg = GOAL_MSGS_MY[Math.floor(Math.random()*GOAL_MSGS_MY.length)]
+        .replace('{min}', ev.min).replace('{scorer}', scorerName);
+      addLog(msg,'goal-me');
+    } else {
+      const msg = GOAL_MSGS_OPP[Math.floor(Math.random()*GOAL_MSGS_OPP.length)]
+        .replace('{min}', ev.min).replace('{scorer}', scorerName).replace('{opp}', ms.oppTeam.name);
+      addLog(msg,'goal-ai');
+    }
+    playTone(90);
+  } else if(ev.type === 'save'){
+    if(ev.side === 'my'){
+      addLog(`🧤 ${ev.min}' — حارس الخصم ينقذ تسديدة خطيرة!`,'save-item');
+    } else {
+      addLog(`🧤 ${ev.min}' — حارسك ينقذ فرصة خطيرة!`,'save-item');
+    }
+  } else if(ev.type === 'yellow'){
+    const sideText = ev.side === 'my' ? 'لاعب من فريقي' : `لاعب من ${ms.oppTeam.name}`;
+    addLog(`🟨 ${ev.min}' — بطاقة صفراء! ${sideText}`,'card-item');
+  }
+}
+}
+
+function updateMatchStatsDisplay(){
+  const ms = matchState;
+  if(!ms) return;
+  const totalPoss = ms.stats.myPoss + ms.stats.oppPoss || 1;
+  const myPossPct = Math.round(ms.stats.myPoss / totalPoss * 100);
+  possMyEl.textContent = myPossPct + '%';
+  possOppEl.textContent = (100-myPossPct) + '%';
+  possFillEl.style.width = myPossPct + '%';
+
+  const totalShots = ms.stats.myShots + ms.stats.oppShots || 1;
+  const myShotsPct = Math.round(ms.stats.myShots / totalShots * 100);
+  shotsMyEl.textContent = ms.stats.myShots;
+  shotsOppEl.textContent = ms.stats.oppShots;
+  shotsFillEl.style.width = myShotsPct + '%';
+}
+
+function updateScore(score){
+  scoreDisplay.textContent = score.replace('-',' - ');
+  scoreDisplay.classList.add('pop');
+  setTimeout(()=>scoreDisplay.classList.remove('pop'),350);
+}
+
+function addLog(text,cls){
+  const el = document.createElement('div');
+  el.className = 'log-item ' + (cls||'');
+  el.textContent = text;
+  matchLog.appendChild(el);
+  matchLog.scrollTop = matchLog.scrollHeight;
+}
+
+function finalizeMatch(){
+  const ms = matchState;
+  const won = ms.myScore > ms.oppScore;
+  const drew = ms.myScore === ms.oppScore;
+
+  if(won){
+    addLog(`✅ فزت على ${ms.oppTeam.name}! (${ms.myScore}-${ms.oppScore})`,'goal-me');
+    playTone(95);
+  } else if(drew){
+    addLog(`🤝 تعادل مع ${ms.oppTeam.name} (${ms.myScore}-${ms.oppScore})`,'info');
+    playTone(75);
+  } else {
+    addLog(`❌ خسرت أمام ${ms.oppTeam.name} (${ms.myScore}-${ms.oppScore})`,'goal-ai');
+    playTone(60);
+  }
+
+  recordMatchResult(ms.oppKey, won);
+  matchRunning = false;
+  ms.running = false;
+}
+
+/* ================== سلسلة الفوز ================== */
+function renderClubs(){
+  clubsGrid.innerHTML='';
+  Object.entries(TEAMS).forEach(([key,team])=>{
+    const players=PLAYERS.filter(p=>p.t===key);
+    const ovr=Math.round(players.reduce((s,p)=>s+p.r,0)/players.length);
+    const card=document.createElement('div');
+    card.className='club-card'+(state.matchStreak.includes(key)?' beaten':'');
+    card.style.setProperty('--c1',team.c1);
+    card.style.setProperty('--c2',team.c2);
+    card.innerHTML=`<div class="club-emoji">${team.emoji}</div>
+      <div class="club-name">${team.name}</div>
+      <div class="club-ovr">OVR ${ovr}</div>`;
+    card.addEventListener('click',()=>{
+      if(matchRunning) return;
+      document.querySelectorAll('.club-card').forEach(c=>c.classList.remove('selected'));
+      card.classList.add('selected');
+      startMatch(key);
+    });
+    clubsGrid.appendChild(card);
+  });
+}
+
+function renderStreakDisplay(){
+  streakDisplay.innerHTML='';
+  Object.entries(TEAMS).forEach(([key,team])=>{
+    const beaten = state.matchStreak.includes(key);
+    const pill = document.createElement('div');
+    pill.className = 'streak-pill' + (beaten?' beaten':'');
+    pill.textContent = `${team.emoji} ${team.name}${beaten?' ✅':''}`;
+    streakDisplay.appendChild(pill);
+  });
+}
+
+function recordMatchResult(oppKey, won){
+  if(won){
+    if(!state.matchStreak.includes(oppKey)){
+      state.matchStreak.push(oppKey);
+    }
+    if(state.matchStreak.length >= 4){
+      state.bonusPacks++;
+      addLog(`🎉 فزت على الأربع فرق ورا بعض! ربحت فتحة إضافية 🎁`,'fulltime');
+      state.matchStreak = [];
+      saveState();
+      updateStats();
+      refreshPackState();
+      playTone(95);
+      return;
+    }
+  } else {
+    if(state.matchStreak.length > 0){
+      addLog(`💔 سلسلة الفوز انتهت — ابدأ من جديد`,'info');
+    }
+    state.matchStreak = [];
+  }
+  saveState();
+  updateStats();
+}
+
+/* ================== 112 سؤال كروي ================== */
+const QUIZ_POOL = [
+  {q:'كم عدد لاعبي فريق كرة القدم الأساسي؟',opts:['9','10','11','12'],correct:2},
+  {q:'كم دقيقة مباراة كرة القدم؟',opts:['60','80','90','120'],correct:2},
+  {q:'من فاز بكأس العالم 2022؟',opts:['فرنسا','الأرجنتين','البرازيل','ألمانيا'],correct:1},
+  {q:'في أي فريق يلعب محمد صلاح؟',opts:['ريال مدريد','ليفربول','برشلونة','مانشستر سيتي'],correct:1},
+  {q:'كم مرة فاز ريال مدريد بدوري أبطال أوروبا؟',opts:['12','13','15','16'],correct:2},
+  {q:'ما هي دولة نيمار؟',opts:['الأرجنتين','البرتغال','البرازيل','إسبانيا'],correct:2},
+  {q:'من أفضل لاعب في العالم 2023؟',opts:['رونالدو','ميسي','مبابي','هالاند'],correct:1},
+  {q:'كم عدد الفرق في الدوري الإنجليزي الممتاز؟',opts:['16','18','20','22'],correct:2},
+  {q:'ما لون بطاقة الطرد النهائي؟',opts:['أحمر','أصفر','أزرق','أبيض'],correct:0},
+  {q:'كم عدد أشواط مباراة كرة القدم؟',opts:['شوط واحد','شوطان','ثلاثة','أربعة'],correct:1},
+  {q:'من لقبه "الظاهرة"؟',opts:['رونالدو نازاريو','رونالدينيو','كريستيانو رونالدو','روماريو'],correct:0},
+  {q:'كم يبلغ طول ملعب كرة القدم التقريبي؟',opts:['80م','90م','105م','130م'],correct:2},
+  {q:'من فاز بكأس العالم 2018؟',opts:['كرواتيا','فرنسا','بلجيكا','إنجلترا'],correct:1},
+  {q:'من فاز بكأس العالم 2014؟',opts:['الأرجنتين','هولندا','ألمانيا','البرازيل'],correct:2},
+  {q:'من فاز بكأس العالم 2010؟',opts:['إسبانيا','هولندا','ألمانيا','أوروغواي'],correct:0},
+  {q:'من فاز بكأس العالم 2006؟',opts:['فرنسا','إيطاليا','ألمانيا','البرتغال'],correct:1},
+  {q:'من فاز بكأس العالم 2002؟',opts:['ألمانيا','البرازيل','تركيا','كوريا الجنوبية'],correct:1},
+  {q:'من فاز بكأس العالم 1998؟',opts:['البرازيل','فرنسا','كرواتيا','هولندا'],correct:1},
+  {q:'من فاز بكأس العالم 1994؟',opts:['إيطاليا','البرازيل','السويد','بلغاريا'],correct:1},
+  {q:'من فاز بكأس العالم 1990؟',opts:['الأرجنتين','ألمانيا','إيطاليا','إنجلترا'],correct:1},
+  {q:'من فاز بكأس العالم 1986؟',opts:['ألمانيا','الأرجنتين','فرنسا','بلجيكا'],correct:1},
+  {q:'من فاز بكأس العالم 1982؟',opts:['إيطاليا','ألمانيا','البرازيل','بولندا'],correct:0},
+  {q:'من فاز بكأس العالم 1978؟',opts:['هولندا','الأرجنتين','البرازيل','إيطاليا'],correct:1},
+  {q:'من فاز بكأس العالم 1970؟',opts:['إيطاليا','البرازيل','ألمانيا','أوروغواي'],correct:1},
+  {q:'من فاز بكأس العالم 1966؟',opts:['ألمانيا','إنجلترا','البرتغال','الاتحاد السوفيتي'],correct:1},
+  {q:'كم مرة فازت البرازيل بكأس العالم؟',opts:['3','4','5','6'],correct:2},
+  {q:'كم مرة فازت ألمانيا بكأس العالم؟',opts:['3','4','5','6'],correct:1},
+  {q:'كم مرة فازت إيطاليا بكأس العالم؟',opts:['2','3','4','5'],correct:2},
+  {q:'كم مرة فازت الأرجنتين بكأس العالم؟',opts:['1','2','3','4'],correct:2},
+  {q:'كم مرة فازت فرنسا بكأس العالم؟',opts:['1','2','3','4'],correct:1},
+  {q:'كم مرة فازت أوروغواي بكأس العالم؟',opts:['1','2','3','4'],correct:1},
+  {q:'من الهداف التاريخي لكأس العالم؟',opts:['رونالدو','كلوزه','بيليه','ميسي'],correct:1},
+  {q:'من أكثر لاعب سجل في نسخة واحدة من كأس العالم؟',opts:['كلوزه','فونتين','بيليه','رونالدو'],correct:1},
+  {q:'من أفضل لاعب في كأس العالم 2022؟',opts:['مبابي','ميسي','مودريتش','بنزيما'],correct:1},
+  {q:'من أفضل لاعب في كأس العالم 2018؟',opts:['هالاند','مودريتش','مبابي','صلاح'],correct:1},
+  {q:'من أفضل لاعب في كأس العالم 2014؟',opts:['ميسي','مولر','نيمار','رونالدو'],correct:0},
+  {q:'من أفضل لاعب في كأس العالم 2010؟',opts:['فورلان','إنييستا','سنيدر','فيا'],correct:0},
+  {q:'من أفضل لاعب في كأس العالم 2006؟',opts:['كانافارو','زيدان','بيرلو','هنري'],correct:1},
+  {q:'من فاز بالكرة الذهبية 2024؟',opts:['فينيسيوس','رودري','بيلينغهام','مبابي'],correct:1},
+  {q:'من فاز بالكرة الذهبية 2022؟',opts:['مبابي','بنزيما','ميسي','هالاند'],correct:1},
+  {q:'من فاز بالكرة الذهبية 2021؟',opts:['ميسي','رونالدو','ليفاندوفسكي','جورجينيو'],correct:0},
+  {q:'من فاز بالكرة الذهبية 2018؟',opts:['رونالدو','مودريتش','ميسي','صلاح'],correct:1},
+  {q:'من فاز بالكرة الذهبية 2017؟',opts:['ميسي','رونالدو','نيمار','بوفون'],correct:1},
+  {q:'من فاز بالكرة الذهبية 2016؟',opts:['ميسي','رونالدو','غريزمان','سواريز'],correct:1},
+  {q:'من فاز بالكرة الذهبية 2015؟',opts:['رونالدو','ميسي','نيمار','ليفاندوفسكي'],correct:1},
+  {q:'من فاز بالكرة الذهبية 2013؟',opts:['رونالدو','ميسي','ريبيري','إبراهيموفيتش'],correct:0},
+  {q:'من فاز بالكرة الذهبية 2007؟',opts:['رونالدو','كاكا','ميسي','دروغبا'],correct:1},
+  {q:'من فاز بالكرة الذهبية 2006؟',opts:['زيدان','كانافارو','رونالدينيو','هنري'],correct:1},
+  {q:'من فاز بالكرة الذهبية 2005؟',opts:['رونالدينيو','لامبارد','جيرارد','إيتو'],correct:0},
+  {q:'من فاز بالكرة الذهبية 2000؟',opts:['زيدان','فيغو','ريفالدو','رونالدو'],correct:0},
+  {q:'كم مرة فاز ميسي بالكرة الذهبية؟',opts:['6','7','8','9'],correct:2},
+  {q:'كم مرة فاز رونالدو بالكرة الذهبية؟',opts:['3','4','5','6'],correct:2},
+  {q:'من فاز بأمم أوروبا 2024؟',opts:['إنجلترا','إسبانيا','فرنسا','ألمانيا'],correct:1},
+  {q:'من فاز بأمم أوروبا 2020؟',opts:['إنجلترا','إيطاليا','إسبانيا','الدنمارك'],correct:1},
+  {q:'من فاز بأمم أوروبا 2016؟',opts:['فرنسا','البرتغال','ألمانيا','ويلز'],correct:1},
+  {q:'من فاز بأمم أوروبا 2012؟',opts:['إيطاليا','إسبانيا','ألمانيا','البرتغال'],correct:1},
+  {q:'من فاز بأمم أوروبا 2008؟',opts:['ألمانيا','إسبانيا','روسيا','تركيا'],correct:1},
+  {q:'من فاز بأمم أوروبا 2004؟',opts:['البرتغال','اليونان','التشيك','هولندا'],correct:1},
+  {q:'من فاز بأمم أوروبا 2000؟',opts:['إيطاليا','فرنسا','هولندا','البرتغال'],correct:1},
+  {q:'كم مرة فازت إسبانيا بأمم أوروبا؟',opts:['2','3','4','5'],correct:2},
+  {q:'كم مرة فازت ألمانيا بأمم أوروبا؟',opts:['2','3','4','5'],correct:1},
+  {q:'من فاز بكوبا أمريكا 2024؟',opts:['الأرجنتين','كولومبيا','أوروغواي','البرازيل'],correct:0},
+  {q:'من فاز بكوبا أمريكا 2021؟',opts:['البرازيل','الأرجنتين','أوروغواي','كولومبيا'],correct:1},
+  {q:'من فاز بكوبا أمريكا 2019؟',opts:['بيرو','البرازيل','الأرجنتين','تشيلي'],correct:1},
+  {q:'كم مرة فازت الأرجنتين بكوبا أمريكا؟',opts:['14','15','16','17'],correct:2},
+  {q:'كم مرة فازت أوروغواي بكوبا أمريكا؟',opts:['13','14','15','16'],correct:2},
+  {q:'كم مرة فازت البرازيل بكوبا أمريكا؟',opts:['7','8','9','10'],correct:2},
+  {q:'كم مرة فازت مصر بأمم أفريقيا؟',opts:['5','6','7','8'],correct:2},
+  {q:'من فاز بأمم أفريقيا 2023؟',opts:['نيجيريا','ساحل العاج','مصر','السنغال'],correct:1},
+  {q:'من فاز بأمم أفريقيا 2021؟',opts:['مصر','السنغال','الجزائر','الكاميرون'],correct:1},
+  {q:'من فاز بأمم أفريقيا 2019؟',opts:['السنغال','الجزائر','نيجيريا','تونس'],correct:1},
+  {q:'من فاز بأمم أفريقيا 2017؟',opts:['مصر','الكاميرون','السنغال','بوركينا فاسو'],correct:1},
+  {q:'كم مرة فازت الكاميرون بأمم أفريقيا؟',opts:['3','4','5','6'],correct:2},
+  {q:'كم مرة فازت غانا بأمم أفريقيا؟',opts:['2','3','4','5'],correct:2},
+  {q:'كم مرة فازت نيجيريا بأمم أفريقيا؟',opts:['2','3','4','5'],correct:1},
+  {q:'من فاز بكأس آسيا 2023؟',opts:['اليابان','قطر','الأردن','كوريا الجنوبية'],correct:1},
+  {q:'كم مرة فازت اليابان بكأس آسيا؟',opts:['2','3','4','5'],correct:2},
+  {q:'كم مرة فازت السعودية بكأس آسيا؟',opts:['2','3','4','5'],correct:1},
+  {q:'كم مرة فازت إيران بكأس آسيا؟',opts:['2','3','4','5'],correct:1},
+  {q:'من فاز بدوري أبطال أوروبا 2024؟',opts:['ريال مدريد','دورتموند','مانشستر سيتي','بايرن ميونخ'],correct:0},
+  {q:'من فاز بدوري أبطال أوروبا 2023؟',opts:['ريال مدريد','مانشستر سيتي','إنتر ميلان','ميلان'],correct:1},
+  {q:'من فاز بدوري أبطال أوروبا 2022؟',opts:['ريال مدريد','ليفربول','مانشستر سيتي','فياريال'],correct:0},
+  {q:'من فاز بدوري أبطال أوروبا 2021؟',opts:['مانشستر سيتي','تشيلسي','ريال مدريد','باريس سان جيرمان'],correct:1},
+  {q:'من فاز بدوري أبطال أوروبا 2020؟',opts:['باريس سان جيرمان','بايرن ميونخ','ليون','لايبزيغ'],correct:1},
+  {q:'من فاز بدوري أبطال أوروبا 2019؟',opts:['توتنهام','ليفربول','أياكس','برشلونة'],correct:1},
+  {q:'من فاز بدوري أبطال أوروبا 2018؟',opts:['ليفربول','ريال مدريد','روما','بايرن ميونخ'],correct:1},
+  {q:'من فاز بدوري أبطال أوروبا 2017؟',opts:['ريال مدريد','يوفنتوس','أتلتيكو مدريد','موناكو'],correct:0},
+  {q:'من فاز بدوري أبطال أوروبا 2016؟',opts:['أتلتيكو مدريد','ريال مدريد','مانشستر سيتي','بايرن ميونخ'],correct:1},
+  {q:'من فاز بدوري أبطال أوروبا 2015؟',opts:['يوفنتوس','برشلونة','ريال مدريد','بايرن ميونخ'],correct:1},
+  {q:'من فاز بدوري أبطال أوروبا 2014؟',opts:['أتلتيكو مدريد','ريال مدريد','تشيلسي','بايرن ميونخ'],correct:1},
+  {q:'من فاز بدوري أبطال أوروبا 2013؟',opts:['دورتموند','بايرن ميونخ','ريال مدريد','برشلونة'],correct:1},
+  {q:'من فاز بدوري أبطال أوروبا 2012؟',opts:['بايرن ميونخ','تشيلسي','ريال مدريد','برشلونة'],correct:1},
+  {q:'من فاز بدوري أبطال أوروبا 2011؟',opts:['مانشستر يونايتد','برشلونة','ريال مدريد','شالكه'],correct:1},
+  {q:'من فاز بدوري أبطال أوروبا 2010؟',opts:['بايرن ميونخ','إنتر ميلان','برشلونة','ليون'],correct:1},
+  {q:'من فاز بدوري أبطال أوروبا 2009؟',opts:['مانشستر يونايتد','برشلونة','تشيلسي','أرسنال'],correct:1},
+  {q:'من فاز بدوري أبطال أوروبا 2008؟',opts:['تشيلسي','مانشستر يونايتد','ليفربول','برشلونة'],correct:1},
+  {q:'كم مرة فاز ميلان بدوري أبطال أوروبا؟',opts:['5','6','7','8'],correct:2},
+  {q:'كم مرة فاز ليفربول بدوري أبطال أوروبا؟',opts:['4','5','6','7'],correct:2},
+  {q:'كم مرة فاز بايرن ميونخ بدوري أبطال أوروبا؟',opts:['4','5','6','7'],correct:2},
+  {q:'كم مرة فاز برشلونة بدوري أبطال أوروبا؟',opts:['3','4','5','6'],correct:2},
+  {q:'من الهداف التاريخي لدوري أبطال أوروبا؟',opts:['ميسي','رونالدو','ليفاندوفسكي','بنزيما'],correct:1},
+  {q:'من فاز بالدوري الإنجليزي 2024؟',opts:['أرسنال','مانشستر سيتي','ليفربول','مانشستر يونايتد'],correct:1},
+  {q:'من فاز بالدوري الإنجليزي 2020؟',opts:['مانشستر سيتي','ليفربول','تشيلسي','مانشستر يونايتد'],correct:1},
+  {q:'من فاز بالدوري الإنجليزي 2016؟',opts:['ليستر سيتي','أرسنال','توتنهام','مانشستر سيتي'],correct:0},
+  {q:'كم مرة فاز مانشستر يونايتد بالدوري الإنجليزي؟',opts:['18','19','20','21'],correct:2},
+  {q:'كم مرة فاز أرسنال بالدوري الإنجليزي؟',opts:['11','12','13','14'],correct:2},
+  {q:'من المدرب الأكثر فوزاً بالدوري الإنجليزي؟',opts:['فيرغسون','بيب غوارديولا','مورينيو','وينغر'],correct:0},
+  {q:'كم مرة فاز ريال مدريد بالدوري الإسباني؟',opts:['34','35','36','37'],correct:2},
+  {q:'كم مرة فاز برشلونة بالدوري الإسباني؟',opts:['25','26','27','28'],correct:2},
+  {q:'من أفضل هداف في تاريخ ريال مدريد؟',opts:['راؤول','رونالدو','بنزيما','دي ستيفانو'],correct:1},
+  {q:'من فاز بالدوري الألماني 2024؟',opts:['بايرن ميونخ','باير ليفركوزن','دورتموند','لايبزيغ'],correct:1},
+  {q:'من فاز بالدوري الإيطالي 2024؟',opts:['ميلان','إنتر ميلان','يوفنتوس','نابولي'],correct:1}
+];
+
+let quizState={questions:[],current:0,correct:0,answered:false};
+function startQuiz(){
+  quizBox.dataset.active='1';
+  const shuffled=[...QUIZ_POOL].sort(()=>Math.random()-0.5).slice(0,10);
+  quizState={questions:shuffled,current:0,correct:0,answered:false};
+  renderQuizQuestion();
+}
+function renderQuizQuestion(){
+  const {questions,current,correct}=quizState;
+  if(current>=questions.length){renderQuizResult();return;}
+  const q=questions[current];
+  const pct=(current/questions.length)*100;
+  quizBox.innerHTML=`
+    <div class="quiz-progress">
+      <span>السؤال ${current+1} / ${questions.length}</span>
+      <span>✅ ${correct} صحيحة</span>
+    </div>
+    <div class="quiz-progress-bar"><div class="quiz-progress-fill" style="width:${pct}%"></div></div>
+    <div class="quiz-question">${q.q}</div>
+    <div class="quiz-options">
+      ${q.opts.map((opt,i)=>`<button class="quiz-opt" data-idx="${i}">${opt}</button>`).join('')}
+    </div>`;
+  quizBox.querySelectorAll('.quiz-opt').forEach(btn=>{
+    btn.addEventListener('click',()=>answerQuiz(parseInt(btn.dataset.idx)));
+  });
+ quizState.answered=false;
+}
+function answerQuiz(idx){
+  if(quizState.answered)return;
+  quizState.answered=true;
+  const q=quizState.questions[quizState.current];
+  const opts=quizBox.querySelectorAll('.quiz-opt');
+  opts.forEach((b,i)=>{
+    b.disabled=true;
+    if(i===q.correct)b.classList.add('correct');
+    else if(i===idx&&i!==q.correct)b.classList.add('wrong');
+  });
+  if(idx===q.correct){quizState.correct++;playTone(90);}
+  else{playTone(60);}
+  setTimeout(()=>{quizState.current++;renderQuizQuestion();},1200);
+}
+function renderQuizResult(){
+  const {questions,correct}=quizState;
+  const won=correct===questions.length;
+  if(won){
+    state.bonusPacks++;
+    saveState();updateStats();refreshPackState();
+    playTone(95);
+  }
+  quizBox.innerHTML=`
+    <div class="quiz-result">
+      <h3>${won?'🏆 ممتاز! 10/10 — ربحت فتحة إضافية 🎁':correct>=7?'👏 نتيجة جيدة — لكن لازم 10/10 للفوز':'💪 حاول مرة أخرى'}</h3>
+      <p>أجبت بشكل صحيح على <b>${correct}</b> من <b>${questions.length}</b>${won?' — +1 فتحة إضافية 🎁':' — لازم 10/10 عشان تاخد الفتحة'}</p>
+      <button class="btn" id="quizAgain">جلسة أسئلة جديدة</button>
+    </div>`;
+  $('quizAgain').addEventListener('click',startQuiz);
+}
+
+/* ================== الحذف ================== */
+function resetAll(){
+  if(!confirm('متأكد؟ سيتم حذف كل التقدم (البطاقات، التشكيلة، الفتحات الإضافية، سلسلة الفوز)'))return;
+  localStorage.removeItem(SAVE_KEY);
+  state.packs=0;state.cards=0;state.best=null;state.bonusPacks=0;
+  state.formation='4-3-3';state.lineup=Array(11).fill(null);
+  state.selected=null;state.opening=false;state.matchStreak=[];
+  PLAYERS.forEach(p=>state.counts[p.n]=0);
+  stopAllFires();
+  if(matchState && matchState.tickTimer) clearTimeout(matchState.tickTimer);
+  matchRunning=false;matchState=null;
+  resetPack();renderAlbum();renderFormation();updateStats();refreshPackState();
+  quizBox.dataset.active='';
+  quizBox.innerHTML='<div class="empty-msg">جلسة أسئلة جديدة تبدأ تلقائياً...</div>';
+  matchArea.classList.add('hidden');matchLog.innerHTML='';
+  scoreboardEl.classList.remove('halftime');
+}
+
+/* ================== الأحداث ================== */
+openBtn.addEventListener('click',openPack);
+packEl.addEventListener('click',openPack);
+againBtn.addEventListener('click',resetPack);
+autoFillBtn.addEventListener('click',autoFillLineup);
+clearBtn.addEventListener('click',clearLineup);
+resetBtn.addEventListener('click',resetAll);
+
+/* ================== التشغيل ================== */
+loadState();
+renderAlbum();updateStats();renderFormation();refreshPackState();
+renderClubs();renderStreakDisplay();
+</script>
+</body>
+</html>
